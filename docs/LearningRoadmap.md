@@ -1,8 +1,9 @@
 # Learning roadmap
 
-Implement one exercise at a time. Every project is currently a runnable placeholder;
-none of the milestones below is implemented. Keep each agent independent rather
-than introducing a shared framework or coupling it to an earlier application.
+Implement one exercise at a time. ChatAgent now contains the first one-prompt
+milestone; its live response requires supported GitHub sign-in. The other projects
+remain placeholders. Keep each agent independent rather than introducing a shared
+framework or coupling it to an earlier application.
 
 Read [Setup](Setup.md), [CopilotSdkOverview](CopilotSdkOverview.md), and
 [McpOverview](McpOverview.md) first. Use the README beside each project as its

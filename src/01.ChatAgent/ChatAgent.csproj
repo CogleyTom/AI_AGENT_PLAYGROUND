@@ -3,4 +3,7 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>AI.Agent.Playground.ChatAgent</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Copilot.SDK" />
+  </ItemGroup>
 </Project>

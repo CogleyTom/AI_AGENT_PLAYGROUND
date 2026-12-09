@@ -2,10 +2,11 @@
 
 ## What works now
 
-The solution contains eight independent .NET 10 console placeholders. Each prints
-a notice and exits with success. The two MCP placeholders use stderr, leaving
-stdout empty. There are no tools, AI calls, MCP handshakes, package dependencies,
-or test assemblies yet.
+The solution contains eight independent .NET 10 console applications. ChatAgent
+uses `Microsoft.Copilot.SDK` 2.0.10 to select an available model, send one fixed
+prompt, print its response, and exit. Running it requires supported GitHub sign-in.
+The other seven projects remain placeholders; the MCP placeholders write only to
+stderr. No tools, MCP handshakes, or test assemblies are implemented yet.
 
 ## Prerequisites and SDK installation
 
@@ -34,8 +35,8 @@ The scaffold was created using SDK **10.0.405**, MSBuild supplied by that SDK,
 and the installed .NET 10 runtime on Windows.
 
 No credentials, Copilot CLI, Node.js, model entitlement, or internet access to
-an AI service is required for the placeholders. Future package installation
-requires access to NuGet, and Copilot SDK runtime acquisition may also require
+an AI service is required for the seven placeholders. ChatAgent package installation
+requires access to NuGet, and Copilot SDK runtime acquisition requires
 access to its official release downloads.
 
 ## Restore and build
@@ -50,6 +51,9 @@ dotnet build .\AI.Agent.Playground.slnx --no-restore
 Alternatively, `dotnet build .\AI.Agent.Playground.slnx` restores automatically.
 Repository-local `NuGet.Config` clears inherited package feeds and uses only the
 official nuget.org source, avoiding accidental dependence on private machine feeds.
+It clears inherited disabled-source settings and uses NuGet's official HTTPS v2
+endpoint because the v3 API endpoint fails its TLS handshake in the development
+environment. Certificate validation remains enabled.
 Default SDK analyzers run during the build. Check C# formatting with:
 
 ```powershell
@@ -73,21 +77,23 @@ dotnet run --project .\src\McpServers\TaskManager.McpServer\TaskManager.McpServe
 ```
 
 These are separate launch examples, not a command sequence needed to start a
-distributed system. Every application currently exits immediately.
-After a matching build, add `--no-build` to skip rebuilding a placeholder.
+distributed system. ChatAgent waits for one real response before exiting;
+the seven placeholders exit immediately.
+After a matching build, add `--no-build` to skip rebuilding.
 On macOS/Linux, translate the PowerShell relative-path separators to your shell.
 
 ## Verified package guidance
 
 Official NuGet metadata and versioned SDK documentation were reviewed on
-**2026-12-08**. The versions below are reference candidates for future exercises,
-**not installed dependencies or a restore-tested combination**.
+**2026-12-08**. `Microsoft.Copilot.SDK` 2.0.10 is installed in ChatAgent and its
+dependency graph restores/builds successfully. Other rows are reference candidates,
+**not a restore-tested combination for future exercises**.
 Their published target frameworks are compatible with .NET 10. Resolve and verify
 their combined dependency requirements when the exercise first uses them.
 
 | Package | Observed version | Add only when |
 |---|---|---|
-| [Microsoft.Copilot.SDK](https://www.nuget.org/packages/Microsoft.Copilot.SDK/2.0.10) | 2.0.10 | An agent actually starts a Copilot session |
+| [Microsoft.Copilot.SDK](https://www.nuget.org/packages/Microsoft.Copilot.SDK/2.0.10) | 2.0.10 | Already referenced by ChatAgent only |
 | [Microsoft.Extensions.AI.Abstractions](https://www.nuget.org/packages/Microsoft.Extensions.AI.Abstractions/11.1.0) | 11.1.0 | Code directly uses `AIFunction`, `AIFunctionFactory`, or other core types |
 | [Microsoft.Extensions.AI](https://www.nuget.org/packages/Microsoft.Extensions.AI/11.1.0) | 11.1.0 | Higher-level AI pipeline facilities are actually needed |
 | [ModelContextProtocol](https://www.nuget.org/packages/ModelContextProtocol/2.4.1) | 2.4.1 | Implementing the independent stdio servers |
@@ -105,25 +111,21 @@ APIs when appropriate. Verify versions against the actual Copilot/MCP dependency
 requirements at that point. These package version numbers do not have to match
 the application's `net10.0` target framework number.
 
-No official SDK package has been added simply to claim technology usage.
-No external package installation or restore-compatibility check was performed for
-the table above. NuGet's flat-container API had a TLS connection failure during
-research; the package identities, versions, and framework support were checked
-through the official nuget.org package pages instead.
+Other package versions remain deferred until their exercises. Package identities,
+versions, and framework support were checked through official nuget.org pages.
 
 ## Central package management
 
-`Directory.Packages.props` enables `ManagePackageVersionsCentrally`. It deliberately
-contains no `PackageVersion` items because no project currently needs a package.
+`Directory.Packages.props` enables `ManagePackageVersionsCentrally` and now
+contains the Copilot SDK version used by ChatAgent.
 
-When implementing ChatAgent, after checking the versioned documentation, add this
-item inside a new `ItemGroup` in `Directory.Packages.props`:
+The existing item in `Directory.Packages.props` is:
 
 ```xml
 <PackageVersion Include="Microsoft.Copilot.SDK" Version="2.0.10" />
 ```
 
-Then add a versionless reference inside an `ItemGroup` in `ChatAgent.csproj`:
+The existing versionless reference in `ChatAgent.csproj` is:
 
 ```xml
 <PackageReference Include="Microsoft.Copilot.SDK" />
@@ -134,7 +136,7 @@ for other packages only as they become necessary. Do not add version attributes
 to project-level package references or install Copilot packages in MCP servers.
 See [NuGet central package management](https://learn.microsoft.com/nuget/consume-packages/central-package-management).
 
-## Authentication for future Copilot exercises
+## Authentication for ChatAgent
 
 The simplest interactive development path is the SDK's GitHub signed-in-user
 mechanism, documented in the
@@ -143,7 +145,7 @@ mechanism, documented in the
 1. Obtain access to Copilot with an account and organization policy that permit it.
 2. Install the supported [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-getting-started)
    through its official installation instructions.
-3. Start `copilot` interactively and complete the supported GitHub sign-in flow.
+3. Run `copilot login` in a separate terminal and complete the supported GitHub sign-in flow.
 4. Let the SDK use the supported stored credentials; do not copy them into this repository.
 5. List available models through the SDK and choose one your account can access.
 
@@ -154,15 +156,21 @@ checksum checks. Follow the versioned reference for runtime deployment options.
 
 OAuth apps, environment-provided credentials, organization automation, and BYOK
 have different entitlement and token rules. They are optional future topics, not
-requirements for this scaffold. Authentication and live model access have not been
-exercised here. Requests may incur usage charges or consume account quota.
+requirements for ChatAgent. After correcting the authentication profile, the
+development test reached the service but received HTTP 403 with "not authorized to
+use this Copilot feature." A live response remains unverified pending account or
+organization access. Requests may incur usage charges or consume account quota.
 
 ## Capability and secret boundaries
 
-Begin ChatAgent with `CopilotClientMode.Empty`, configuration discovery disabled,
-no registered tools, and denial of tool requests. Add capabilities only in the
-exercise that needs them. Never use blanket approval or a wildcard allowlist to
-make a demonstration work.
+ChatAgent uses `CopilotClientMode.CodingAgent` and `GitHub.UseLoggedInUser = true`
+with the normal CLI profile. SDK 2.0.10's `Empty` mode disables the shared credential
+store, which prevents this ordinary signed-in-user flow. Do not override the runtime
+home with an isolated directory when expecting it to reuse CLI account settings.
+Configuration discovery, repository hooks, host Git operations, and skills are
+disabled. The tool allowlist is empty and every permission request is rejected.
+Add capabilities only in the exercise that needs them; never use blanket approval
+or a wildcard allowlist to make a demonstration work.
 
 Keep tokens out of code, committed JSON, logs, prompts, and example transcripts.
 Use the supported credential store or an approved secret mechanism. `.gitignore`
@@ -182,6 +190,12 @@ arguments; never let a model freely supply process launch commands.
   approved release-download access; do not disable certificate validation.
 - Authentication/model error: verify the official sign-in flow, account entitlement,
   organization policy, and model availability.
+- HTTP 403 "not authorized to use this Copilot feature": sign-in alone is not
+  sufficient; verify the signed-in account's Copilot access and applicable
+  organization policy rather than changing tool permissions or embedding tokens.
+- Runtime library not found while using an existing CLI path: check for an inherited
+  `COPILOT_CLI_PATH` override. Remove it in the current terminal if it points to an
+  unrelated/incomplete installation so the SDK can use its bundled runtime.
 - MCP placeholder exits: expected until its transport and tools are implemented.
 
 Start [01.ChatAgent](../src/01.ChatAgent/README.md) with one tool-free prompt,

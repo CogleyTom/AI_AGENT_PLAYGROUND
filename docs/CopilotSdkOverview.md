@@ -10,7 +10,8 @@ and the [matching .NET reference](https://github.com/microsoft/copilot-sdk/blob/
 The deprecated `GitHub.Copilot.SDK` package and its `SessionConfig` examples belong
 to the older generation. Do not combine them with `Microsoft.Copilot`,
 `CreateSessionOptions`, or the grouped v2 configuration APIs.
-No SDK package is installed in this scaffold.
+ChatAgent now references this package for its first one-prompt milestone;
+the remaining projects are placeholders.
 
 ## Clients
 
@@ -18,10 +19,16 @@ No SDK package is installed in this scaffold.
 application's entry point: start it, create sessions, and dispose it when finished.
 The v2 constructor takes `CopilotClientOptions`, including an explicit client mode.
 
-Use `CopilotClientMode.Empty` for these limited learning exercises and opt into
-only the required capabilities. `CodingAgent` mode is designed for broader coding
-workflows and is not the starting point for a tool-free chat application.
-Disable configuration discovery so unrelated local setup cannot add capabilities.
+ChatAgent uses `CopilotClientMode.CodingAgent` with `GitHub.UseLoggedInUser = true`
+to reuse the CLI's normal profile and system credential store. Despite the mode's
+name, this application exposes no coding tools: its session has an explicit empty
+tool allowlist, a deny-only permission handler, and configuration discovery, hooks,
+host Git operations, and skills disabled.
+
+SDK 2.0.10's `Empty` mode is intended for isolated hosts. It requires explicit
+persistence and disables the shared system credential store, so ordinary CLI
+sign-in cannot simply be reused in that mode. Do not use it with the signed-in-user
+setup documented here or assume an isolated runtime directory shares CLI credentials.
 
 Version 2 supports in-process and spawned runtime connections. The NuGet package
 acquires a matching runtime bundle and checks its archive checksum. Follow the

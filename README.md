@@ -5,10 +5,10 @@ Copilot SDK, Microsoft.Extensions.AI, and Model Context Protocol (MCP).
 Progress from conversations to local function calling, application state,
 restricted external data access, and a modular agent backed by independent servers.
 
-**Current scope: scaffolding only.** All eight applications print a placeholder
-notice and exit. No AI sessions, tools, MCP transports, server processes, or
-credentials are configured. Example interactions in the guides describe future
-behavior, not functionality already delivered.
+**Current progress:** ChatAgent sends one fixed prompt to Copilot and prints the
+response using the signed-in account. The other seven applications remain
+placeholders. No tools, MCP transports, or interactive conversation loops are
+implemented. Multi-turn example interactions describe future behavior.
 
 ## Technology overview
 
@@ -23,9 +23,8 @@ behavior, not functionality already delivered.
 | Official ModelContextProtocol C# SDK | Independent MCP capability providers |
 | xUnit | Future deterministic unit tests |
 
-No NuGet dependencies are installed in the placeholders. Central package management
-is enabled now; versions and references will be added only when used.
-The current Copilot SDK package is **Microsoft.Copilot.SDK 2.0.10**.
+Only ChatAgent references **Microsoft.Copilot.SDK 2.0.10**, with its version
+centrally managed. The seven placeholders have no NuGet dependencies.
 The old **GitHub.Copilot.SDK** package is deprecated; do not combine its examples
 with v2 APIs. See [verified package guidance](docs/Setup.md#verified-package-guidance).
 
@@ -81,10 +80,10 @@ See [LearningRoadmap](docs/LearningRoadmap.md) for milestones and completion cri
 
 ## Prerequisites and quick start
 
-Install the **.NET 10 SDK**, not just the runtime. No Copilot subscription, CLI,
-model access, Node.js, or API key is required to build or launch this scaffold.
+Install the **.NET 10 SDK**, not just the runtime. Building ChatAgent restores the
+SDK and downloads its matching runtime. Running ChatAgent requires approved
+GitHub sign-in and Copilot model access; the other seven projects need neither.
 An editor and Git are useful but not required for `dotnet build`.
-Future Copilot exercises need approved authentication and model entitlement.
 
 From the repository root in PowerShell:
 
@@ -105,13 +104,16 @@ and package-management instructions.
 
 ## Authentication and security
 
-Nothing in this scaffold authenticates or accesses files, system metrics, or a model.
-For future interactive AI exercises, use the SDK's supported signed-in GitHub user
-flow and an account permitted to use Copilot. Keep credentials in the supported
+ChatAgent uses the SDK's supported signed-in GitHub user flow and an account
+permitted to use Copilot; its fixed prompt makes a real model request.
+No application exposes filesystem or system-information tools.
+Keep credentials in the supported
 credential store, not source files, command examples, or committed configuration.
 
-Start with `CopilotClientMode.Empty`, disable configuration discovery, expose only
-exercise-specific tools, and deny capabilities outside that set. Do not copy
+ChatAgent uses the normal signed-in profile because SDK 2.0.10's `Empty` mode
+disables the system credential store. It disables configuration discovery, hooks,
+host Git operations, and skills, exposes no tools, and denies permission requests.
+For future exercises, expose only approved tools and deny everything else. Do not copy
 blanket permission approval from broad coding-agent quickstarts. System instructions
 are not an authorization boundary: enforce restrictions in tool implementations.
 Never enable unrestricted shell execution or filesystem access.
