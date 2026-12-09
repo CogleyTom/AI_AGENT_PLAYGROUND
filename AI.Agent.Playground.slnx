@@ -1,0 +1,25 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/01.ChatAgent/">
+    <Project Path="src/01.ChatAgent/ChatAgent.csproj" />
+  </Folder>
+  <Folder Name="/src/02.CalculatorAgent/">
+    <Project Path="src/02.CalculatorAgent/CalculatorAgent.csproj" />
+  </Folder>
+  <Folder Name="/src/03.TaskManagerAgent/">
+    <Project Path="src/03.TaskManagerAgent/TaskManagerAgent.csproj" />
+  </Folder>
+  <Folder Name="/src/04.FileAssistantAgent/">
+    <Project Path="src/04.FileAssistantAgent/FileAssistantAgent.csproj" />
+  </Folder>
+  <Folder Name="/src/05.SystemStatusAgent/">
+    <Project Path="src/05.SystemStatusAgent/SystemStatusAgent.csproj" />
+  </Folder>
+  <Folder Name="/src/06.ModularAgent/">
+    <Project Path="src/06.ModularAgent/ModularAgent.csproj" />
+  </Folder>
+  <Folder Name="/src/McpServers/">
+    <Project Path="src/McpServers/Calculator.McpServer/Calculator.McpServer.csproj" />
+    <Project Path="src/McpServers/TaskManager.McpServer/TaskManager.McpServer.csproj" />
+  </Folder>
+</Solution>
